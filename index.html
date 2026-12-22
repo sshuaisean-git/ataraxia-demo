@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; object-src 'none'">
+<title>多资产动量看板 · ATARAXIA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23112438'/%3E%3Cpath d='M4 25 15 6h5L9 25Zm9 0 8-14 7 14h-5l-2-5-3 5Z' fill='%2364e2c5'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#14283d;--muted:#607186;--line:#e1e7ed;--teal:#047c70;--coral:#c1533f;--blue:#5b76ae;--paper:#f3f6f9;--soft:#e5f4f0;--top:62px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button{background:none;padding:0;border:0}
+button:disabled{cursor:default;opacity:.38}button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #57b9ea;outline-offset:2px}
+svg{display:block}svg.icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{width:min(1410px,94%);margin:auto}
+.flex,.line,.tools,.nav,.selector,.brand,.legend,.title,.date,.seg,.actions{display:flex;align-items:center}
+.line{justify-content:space-between;gap:12px}
+.bar{background:#112439;color:#fff;position:sticky;top:0;z-index:10}
+.bar .wrap{height:var(--top)}.brand{gap:10px;letter-spacing:2.6px;font-weight:700;font-size:17px}
+.logo{width:34px;height:32px}
+.nav{height:100%;gap:30px;margin-left:clamp(34px,5vw,84px);color:#bbc9d7}
+.nav button{height:100%;position:relative;font-weight:500;white-space:nowrap}
+.nav button[aria-pressed=true],.nav button:hover,.tools button:hover{color:white}
+.nav button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 1px 0;height:3px;background:#63dcc1}
+#count{font-size:11px;font-weight:700;display:inline-block;background:#2a4658;color:#8de6d5;padding:0 6px;margin-left:5px;border-radius:5px}
+.tools{margin-left:auto;gap:22px;font-size:13px;color:#d7e2ec}.tools button,.actions button{display:flex;align-items:center;justify-content:center;gap:7px;}
+#export{padding:7px 13px;border:1px solid #466073;border-radius:7px;color:#f7fbfc}
+#export:hover{background:#20374b}
+main{padding:25px 0 0}
+h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:.6px;line-height:1.45}
+h2{font-size:17px;letter-spacing:.1px;font-weight:650;white-space:nowrap}
+.title{gap:12px}.badge{color:#966513;background:#fff3dc;border:1px solid #f4deba;font-size:12px;border-radius:5px;padding:2px 8px;white-space:nowrap}
+.intro{margin:0 0 20px}.actions{gap:12px;flex-shrink:0}
+.date{border:1px solid #d7dfe8;background:#fff;border-radius:7px}
+.date button{height:34px;width:31px}.date button:hover:enabled{background:#eaf2f5}
+#dayLabel{font-weight:600;letter-spacing:.25px;min-width:112px;justify-content:center;gap:7px;font-size:13px}
+#latest{font-size:13px;color:var(--teal);font-weight:600}#latest:disabled{opacity:1;color:var(--muted);font-weight:400}
+.cards{display:grid;grid-template-columns:minmax(0,1.84fr) minmax(360px,1fr);gap:18px;scroll-margin-top:calc(var(--top) + 12px)}
+.card{min-width:0;background:white;border:1px solid #dee5ec;box-shadow:0 2px 4px #152d4104;border-radius:14px}
+.panel{padding:21px 23px 19px;display:flex;flex-direction:column}
+.chart-head{min-height:34px}.selector{gap:12px}.choice{position:relative;max-width:168px}
+.choice svg{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:14px;pointer-events:none;color:var(--muted)}
+select{border-radius:6px;border:1px solid var(--line);background:#fff;appearance:none;padding:5px 25px 5px 10px;max-width:100%;font-size:13px;font-weight:500}
+.seg{background:#f0f3f7;border-radius:7px;gap:2px;padding:3px}
+.seg button{color:var(--muted);padding:4px 11px;font-size:13px;white-space:nowrap;border-radius:5px}
+.seg button:hover{color:var(--ink)}.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #12253815;font-weight:600;color:var(--teal)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:24px 0 17px}
+.metric{padding:0 8px 0 clamp(14px,1.5vw,26px);border-left:1px solid var(--line)}
+.metric:first-child{border:0;padding-left:0}.metric:last-child{padding-right:0}
+.muted,.metric span,.help{color:var(--muted);font-size:13px}
+.metric b{display:block;font-size:clamp(21px,1.8vw,29px);letter-spacing:-.6px;line-height:1.28;font-weight:620;margin-top:5px;white-space:nowrap}
+.up{color:var(--teal)}.down{color:var(--coral)}.base{color:var(--blue)}
+.plot{position:relative;flex:auto;min-height:246px;touch-action:pan-y;cursor:crosshair}
+#chart{width:100%;height:100%;position:absolute;inset:0;overflow:visible}
+#hint{position:absolute;background:#112439f5;color:#fff;padding:10px 13px;box-shadow:0 6px 14px #11243919;z-index:2;top:10px;border-radius:8px;width:158px;pointer-events:none;font-size:12px}
+#hint .line{margin-top:4px}#hint b{color:#91ebd8;font-size:14px}#hint .ref{color:#b6ceff}#guide{pointer-events:none}
+.legend{gap:18px;font-size:12px;color:var(--muted);flex-wrap:wrap;row-gap:4px;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:19px;border-top:3px solid #07897a}.legend span+span i{border-top:2px dashed #748dc2}
+#spanDates{margin-left:auto}
+.heat-head{min-height:34px}.scale{gap:4px;color:var(--muted);font-size:11px}.scale i{width:14px;height:9px;border-radius:2px}
+.heat{margin:16px 0 14px;flex:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(67px,1fr));gap:7px}
+.tile{border:1px solid transparent;border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding:8px 12px;gap:3px;transition:transform .15s}
+.tile:hover{transform:translateY(-2px)}.tile[aria-pressed=true]{outline:2px solid #163454;outline-offset:1px}
+.tile span{font-size:13px;font-weight:550;white-space:nowrap}.tile strong{font-size:22px;letter-spacing:-.35px;line-height:1.22;font-weight:650;white-space:nowrap}
+.tile small{font-size:15px;margin-left:6px;vertical-align:2px}
+.summary{color:var(--muted);font-size:13px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.summary button{font-size:12px;font-weight:600;color:var(--teal);gap:1px}
+.summary .icon{width:14px}
+#details{margin-top:18px;scroll-margin-top:calc(var(--top) + 14px)}
+.tableTop{padding:18px 23px}.tableTop .muted{font-size:12px}.tableTop .title{gap:10px}
+.filters{gap:15px;display:flex;align-items:center}
+#changes{display:flex;align-items:center;gap:6px;font-size:13px;color:#43576d;white-space:nowrap;cursor:pointer}
+#changed{accent-color:var(--teal);width:15px;height:15px;margin:0}
+.scroll{overflow-x:auto;border-radius:0 0 14px 14px}
+table{border-collapse:separate;border-spacing:0;min-width:892px;width:100%;text-align:right;white-space:nowrap}
+td,th{padding:0 15px;border-top:1px solid #e8edf2;height:54px}
+thead th{height:40px;font-weight:500;color:var(--muted);font-size:12px;background:#f7f9fb}
+thead button{font-size:12px}thead button:hover,th[aria-sort=ascending],th[aria-sort=descending]{color:var(--teal)}
+th span{font-size:12px;margin-left:5px}
+tr>:first-child{text-align:left;position:sticky;left:0;z-index:1;padding-left:23px;min-width:145px}
+tr>:last-child{padding-right:23px}tr>:nth-child(2){text-align:left}
+tbody td{background:white;font-weight:550}td:first-child button{font-weight:600;display:flex;align-items:center;gap:10px}
+tbody tr{cursor:pointer}tbody tr:hover td,tbody tr.active td{background:#f1f9f8}
+tbody tr.active td:first-child{box-shadow:inset 3px 0 var(--teal)}
+.dot{height:8px;width:8px;border-radius:3px;display:inline-block;flex:none}
+.category{font-size:12px;color:var(--muted);font-weight:400}
+.sig{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.sig i{height:6px;width:62px;display:block;background:#e9eef3;border-radius:5px;overflow:hidden}.sig em{height:100%;display:block;background:#128e7d;border-radius:5px}
+.sig span{min-width:40px}.spark{margin-left:auto}
+#empty{padding:24px;text-align:center;color:var(--muted)}
+footer{padding:19px 2px 24px;color:#67798c;font-size:12px}
+dialog{width:min(440px,92%);padding:24px;border:none;border-radius:14px;color:var(--ink)}
+dialog::backdrop{background:#091d3366}dialog p{margin:16px 0 0;line-height:1.8;color:#4a5c71}
+dialog button{font-size:24px;line-height:1}.hidden{display:none}
+@media(max-width:1180px){
+.panel{padding:17px}.cards{gap:13px;grid-template-columns:minmax(0,1.63fr) minmax(343px,1fr)}
+.tile{padding:7px 9px}.tile span{font-size:12px}.seg button{padding:4px 8px}
+td,th{padding:0 10px}.metric{padding-left:12px}.metric b{font-size:21px}
+}
+@media(max-width:1000px){
+.cards{grid-template-columns:1fr}.heat{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,74px)}
+.nav{gap:20px;margin-left:33px}.tools{gap:15px}.brand{font-size:15px}.tableTop{padding:15px 17px}
+#spanDates{display:none}.plot{min-height:239px}.panel{padding:18px 20px}
+}
+@media(max-width:790px){
+:root{--top:54px}.nav{display:none}.brand{font-size:14px}.logo{height:26px;width:27px}.tools{font-size:12px}
+.intro{gap:10px;flex-wrap:wrap;margin-bottom:15px}.title{gap:8px}h1{font-size:22px}main{padding-top:17px}
+.tableTop{align-items:stretch;flex-direction:column}.filters{justify-content:space-between;gap:5px}
+.heat{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,71px)}
+.tile{padding:8px 12px}.metric b{font-size:22px}
+}
+@media(max-width:600px){
+.wrap{width:calc(100% - 24px)}.tools{gap:14px}.tools .label{display:none}
+#export{padding:6px 10px}.brand{gap:7px;letter-spacing:1.7px}
+.panel{padding:14px}.chart-head{flex-wrap:wrap;gap:12px}
+#range{width:100%}#range button{flex:1;padding:4px 0}.selector{justify-content:space-between;width:100%}
+.intro .title{width:100%;justify-content:space-between}.badge{font-size:11px}
+.actions{justify-content:space-between;flex-direction:row-reverse;width:100%}
+#dayLabel{font-size:12px;min-width:104px}.date button{height:28px;width:26px}.date .icon{width:14px}
+h2{font-size:16px}.metric span{font-size:11px}.metric{border:0;padding:0}
+.metric b{font-size:clamp(15px,4.15vw,20px);letter-spacing:-.45px}.metrics{gap:4px;margin:16px 0 10px}
+.plot{min-height:200px}.legend{margin-top:6px;font-size:11px;gap:13px}
+.heat{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,64px);margin:8px 0 12px;gap:6px}
+.tile{padding:6px 8px}.tile strong{font-size:19px}.tile span{font-size:12px}.summary{font-size:12px;gap:5px}
+#details{margin-top:13px}.tableTop{padding:15px 13px}.filters .seg{gap:0}.filters .seg button{font-size:12px;padding:4px 7px}
+#changes{font-size:12px}.tableTop .title{justify-content:space-between}.tableTop .muted{font-size:11px}
+tr>:first-child{min-width:118px;padding-left:14px;box-shadow:2px 0 5px #172c4408}tr>:nth-child(2){display:none}
+table{min-width:780px;font-size:13px}.sig i{width:40px}.sig{gap:6px}td:first-child button{gap:6px}
+footer.line{display:block;line-height:1.8}
+}
+@media(max-width:370px){.seg button{padding:3px 4px!important}.filters{flex-wrap:wrap}.tile{padding:5px}.tile span{font-size:11px}.metric b{font-size:14px}.summary{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5h.3m5 0h.3"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</defs></svg>
+<header class="bar">
+  <div class="wrap flex">
+    <div class="brand"><svg class="logo" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 29 16 3h6L7 29Z" fill="#59dec1"/><path d="M11 29 24 7l12 22h-7l-5-10-6 10Z" fill="#edf7fa"/></svg>ATARAXIA</div>
+    <nav class="nav" aria-label="看板导航">
+      <button id="home" aria-pressed="true">市场总览</button>
+      <button id="list" aria-pressed="false">资产明细</button>
+      <button id="moves" aria-pressed="false">信号变动<span id="count"></span></button>
+    </nav>
+    <div class="tools">
+      <button id="help" aria-label="计算说明"><svg class="icon"><use href="#info"/></svg><span class="label">计算说明</span></button>
+      <button id="export" aria-label="导出 CSV"><svg class="icon"><use href="#download"/></svg>导出 CSV</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro line">
+    <div class="title"><h1>多资产动量看板</h1><span class="badge">模拟数据</span></div>
+    <div class="actions">
+      <button id="latest" disabled>最新交易日</button>
+      <div class="date">
+        <button id="prev" aria-label="上一交易日" title="上一交易日"><svg class="icon" style="transform:rotate(180deg)"><use href="#right"/></svg></button>
+        <span class="flex" id="dayLabel"><svg class="icon"><use href="#calendar"/></svg><time id="day" aria-live="polite"></time></span>
+        <button id="next" aria-label="下一交易日" title="下一交易日"><svg class="icon"><use href="#right"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <div class="cards" id="overview">
+    <section class="card panel">
+      <div class="line chart-head">
+        <div class="selector"><h2>净值走势</h2><div class="choice"><select id="asset" aria-label="切换资产"></select><svg class="icon"><use href="#down"/></svg></div></div>
+        <div class="seg" id="range" aria-label="比较区间"></div>
+      </div>
+      <div class="metrics" id="metrics" aria-live="polite"></div>
+      <div class="plot" tabindex="0" id="plot" aria-label="净值曲线，使用左右方向键逐日查看">
+        <svg id="chart" role="img" aria-label="策略与基准净值对比"></svg>
+        <div id="hint" hidden></div>
+      </div>
+      <div class="legend"><span><i></i>策略净值</span><span><i></i>半仓基准</span><span id="spanDates"></span></div>
+    </section>
+    <section class="card panel">
+      <div class="line heat-head"><h2>信号热力图</h2><div id="scale" class="flex scale"></div></div>
+      <div class="heat" id="heat"></div>
+      <div class="summary">
+        <div id="breadth"></div>
+        <button class="flex" id="showMoves">查看变动<svg class="icon"><use href="#right"/></svg></button>
+      </div>
+    </section>
+  </div>
+  <section class="card" id="details">
+    <div class="line tableTop">
+      <div class="title"><h2>资产明细</h2><span class="muted" id="caption"></span></div>
+      <div class="filters">
+        <div class="seg" id="groups" aria-label="筛选资产类别"></div>
+        <label id="changes"><input type="checkbox" id="changed">只看变动</label>
+      </div>
+    </div>
+    <div class="scroll">
+      <table aria-label="资产信号与区间表现">
+        <thead><tr id="head"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="empty" hidden>该类别当日没有信号变动。</p>
+  </section>
+  <footer class="line"><span>仅供交互演示，行情和信号均为模拟数据。</span><span id="status"></span></footer>
+</main>
+<dialog id="method">
+ <div class="line"><h2>计算说明</h2><button aria-label="关闭" id="close">×</button></div>
+ <p>资产名称用于区分样本，所有价格变动和信号均由程序模拟。日期只跳过周末，未剔除各地节假日。</p>
+ <p><b>信号</b>　数值代表模拟持仓比例。箭头和日变化均与上一个模拟交易日比较。点击色块或资产名称可切换净值曲线。</p>
+ <p><b>净值</b>　策略用前一日信号乘以当日收益，基准固定持有 50%。组合按资产每日等权，未配置部分收益和交易成本均按零计。所选区间起点的净值为 1。</p>
+ <p><b>绩效</b>　超额收益为策略与基准区间收益的差值，最大回撤为策略净值相对区间内前期高点的最大跌幅。信号日变化和收益差值以百分点表示。</p>
+ <p>导出的 CSV 与当前日期、区间、筛选和排序一致。</p>
+</dialog>
+<noscript>请启用浏览器 JavaScript 以显示模拟看板。</noscript>
+<script src="./data.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const periods={1:"近1月",3:"近3月",6:"近6月",12:"近1年",36:"近3年"};
+const colors=["#fae4d8","#f8eee2","#edf1f4","#d6eee9","#97dbca","#319f8d","#087669"];
+const groups={权益:"#6384c2",债券:"#9877b8",商品:"#d6a446",外汇:"#309584"};
+const columns=[["name","资产"],["group","类别"],["signal","最新信号"],["delta","日变化"],["","净值趋势"],["ret","策略收益"],["base","基准收益"],["excess","超额收益"],["dd","最大回撤"]];
+const fmt=(v,unit="%")=>(v>0.00005?"+":"")+(Math.abs(v)<.00005?0:v*100).toFixed(2)+unit;
+const tone=n=>n>.00005?"up":n<-.00005?"down":"";
+const pctpt=v=>(v>0?"+":"")+v+" 个百分点";
+const end=a=>a[a.length-1];
+const moveMode=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth";
+let data, day, start, series, current, pos, point;
+let months=12, selected=-1, group="全部", order="", direction=1;
+const dateAt=i=>data.dates[i];
+function valid(d){
+  return d?.kind==="synthetic-v1" && Array.isArray(d.dates) && d.dates.length>785 &&
+    d.dates.every((s,i)=>/^\d{4}-\d\d-\d\d$/.test(s)&&(!i||s>d.dates[i-1])) &&
+    d.assets?.length===12 && d.assets.every(a=>Object.hasOwn(groups,a.group) &&
+      /^[\u4e00-\u9fa5A-Za-z0-9]{1,16}$/.test(a.name) &&
+      a.returns.length===d.dates.length && a.signals.length===d.dates.length &&
+      a.returns.every(r=>Number.isFinite(r)&&Math.abs(r)<1e6) &&
+      a.signals.every(s=>Number.isInteger(s)&&s>=0&&s<=100));
+}
+function startOfRange(){
+  const d=new Date(dateAt(day)+"T00:00:00Z"), n=d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth()-months);
+  const max=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
+  d.setUTCDate(Math.min(n,max));
+  const target=d.toISOString().slice(0,10);
+  return data.dates.findIndex(s=>s>=target);
+}
+function calculate(){
+  start=startOfRange();
+  const all=data.assets.map((a,i)=>({i,name:a.name,group:a.group,signal:a.signals[day],
+     delta:a.signals[day]-a.signals[day-1],nav:[1],bench:[1]}));
+  const combo={i:-1,name:"等权组合",nav:[1],bench:[1]};
+  for(let t=start+1;t<=day;t++){
+    let rs=0,rb=0;
+    for (let a of all){
+      const src=data.assets[a.i],r=src.returns[t]/1e6;
+      const s=r*src.signals[t-1]/100,b=r*.5;
+      a.nav.push(end(a.nav)*(1+s));a.bench.push(end(a.bench)*(1+b));
+      rs+=s;rb+=b;
+    }
+    combo.nav.push(end(combo.nav)*(1+rs/all.length));
+    combo.bench.push(end(combo.bench)*(1+rb/all.length));
+  }
+  for(let a of [combo,...all]){
+    a.ret=end(a.nav)-1;a.base=end(a.bench)-1;a.excess=a.ret-a.base;
+    let peak=1;a.dd=0;
+    for(const p of a.nav){peak=Math.max(peak,p);a.dd=Math.min(a.dd,p/peak-1)}
+  }
+  series=[combo,...all];
+}
+function path(values,x,y){
+  return values.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(2)).join("");
+}
+function draw(){
+  const width=$("plot").clientWidth,height=$("plot").clientHeight;
+  if(!current||!width||!height)return;
+  const {nav,bench}=current;
+  const min=Math.min(...nav,...bench),max=Math.max(...nav,...bench);
+  const left=40,right=width-10,top=12,bottom=height-26;
+  const raw=Math.max(.0001,(max-min)/4);
+  const unit=10**Math.floor(Math.log10(raw));
+  const step=unit*[1,1.5,2,2.5,3,4,5,6,8,10].find(d=>d*unit>=raw);
+  const lo=Math.floor(min/step+1e-8)*step,hi=Math.ceil(max/step-1e-8)*step;
+  const x=i=>left+(right-left)*i/(nav.length-1),y=v=>bottom-(bottom-top)*(v-lo)/(hi-lo||step);
+  pos={x,y,left,right,top,bottom};point=null;$("hint").hidden=true;
+  let out='<defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#1ca78f" stop-opacity=".17"/><stop offset="100%" stop-color="#1ca78f" stop-opacity=".012"/></linearGradient></defs>';
+  for(let i=0;i<=Math.round((hi-lo)/step);i++){
+    const v=lo+step*i,py=y(v);
+    out+=`<path d="M${left} ${py}H${right}" stroke="#e2eaf0" stroke-dasharray="3 3"/><text x="${left-8}" y="${py+4}" text-anchor="end">${v.toFixed(step<.01||Math.abs(step*100-Math.round(step*100))>.0001?3:2)}</text>`;
+  }
+  const ticks=width<440?3:width<580?4:6;
+  for(let i=0;i<=ticks;i++){
+    const k=Math.round((nav.length-1)*i/ticks),d=dateAt(k+start);
+    const label=months>6?d.slice(2,7).replace("-","/"):d.slice(5).replace("-","/");
+    out+=`<text x="${x(k)}" y="${height-3}" text-anchor="${i===0?"start":i===ticks?"end":"middle"}">${label}</text>`;
+  }
+  const s=path(nav,x,y);
+  out+=`<path d="${s}L${right} ${bottom}H${left}Z" fill="url(#fill)"/>`;
+  for(let [values,color,dash] of [[bench,"#768ec0",true],[nav,"#078575",false]]){
+    out+=`<path d="${dash?path(values,x,y):s}" fill="none" stroke="${color}" stroke-width="${dash?1.8:2.25}" stroke-linecap="round" stroke-linejoin="round" ${dash?'stroke-dasharray="5 4"':""}/><circle cx="${right}" cy="${y(end(values))}" r="4" stroke="#fff" stroke-width="1.7" fill="${color}"/>`;
+  }
+  $("chart").setAttribute("viewBox",`0 0 ${width} ${height}`);
+  $("chart").innerHTML='<g fill="#748597" font-size="11.5">'+out+'</g><g id="guide"></g>';
+}
+function inspect(k){
+  const {nav,bench}=current,{x,y,top,bottom,right}=pos;
+  point=Math.min(nav.length-1,Math.max(0,k));
+  const px=x(point),h=$("hint");
+  $("guide").innerHTML=`<path d="M${px} ${top}V${bottom}" stroke="#8195a8" stroke-dasharray="4 3"/>`+
+    [nav,bench].map((v,i)=>`<circle cx="${px}" cy="${y(v[point])}" r="4.5" fill="${i?"#768ec0":"#078575"}" stroke="white" stroke-width="2"/>`).join("");
+  h.innerHTML=dateAt(point+start)+`<div class="line">策略净值<b>${nav[point].toFixed(4)}</b></div><div class="line">半仓基准<b class="ref">${bench[point].toFixed(4)}</b></div>`;
+  h.style.left=Math.max(0,px+172<right?px+12:px-170)+"px";h.hidden=false;
+}
+
+function setChart(){
+  current=series[selected+1];
+  $("asset").value=String(selected);
+  const a=current;
+  const stats=[["策略收益",a.ret,tone(a.ret)],["基准收益",a.base,"base"],["超额收益",a.excess,tone(a.excess)],["最大回撤",a.dd,tone(a.dd)]];
+  $("metrics").innerHTML=stats.map(([label,value,c])=>`<div class="metric"><span>${label}</span><b class="${c}">${fmt(value)}</b></div>`).join("");
+  $("spanDates").textContent=dateAt(start)+" — "+dateAt(day);
+  $("chart").setAttribute("aria-label",a.name+"区间净值，策略 "+end(a.nav).toFixed(4)+"，半仓基准 "+end(a.bench).toFixed(4));
+  draw();
+}
+function heat(){
+  const assets=series.slice(1),up=assets.filter(a=>a.delta>0).length,down=assets.filter(a=>a.delta<0).length;
+  $("heat").innerHTML=assets.map(a=>{
+    const k=Math.round(a.signal*.06),ink=k>=5?"white":k<2?"#844933":"#113e44";
+    const arrow=a.delta>0?"↑":a.delta<0?"↓":"";
+    return `<button class="tile" data-index="${a.i}" aria-pressed="${a.i===selected}" style="background:${colors[k]};color:${ink}" title="${a.name} · 较上日${pctpt(a.delta)} · 点击查看净值"><span>${a.name}</span><strong>${a.signal}%<small>${arrow}</small></strong></button>`;
+  }).join("");
+  $("count").textContent=up+down;
+  $("breadth").innerHTML=`<b class="up">↑ ${up}</b> 增强　<b class="down">↓ ${down}</b> 减弱　<b>${assets.length-up-down}</b> 持平`;
+}
+function spark(a){
+  const lo=Math.min(...a.nav),hi=Math.max(...a.nav),c=a.ret<0?"#c1533f":"#078575";
+  const p=path(a.nav,i=>i*110/(a.nav.length-1),v=>25-(v-lo)/(hi-lo||1)*22);
+  return `<svg class="spark" width="110" height="28" viewBox="0 0 110 28" aria-hidden="true"><path d="${p}L110 28H0Z" fill="${c}" fill-opacity=".07"/><path d="${p}" stroke="${c}" stroke-width="1.4" stroke-linejoin="round" fill="none"/></svg>`;
+}
+function filtered(){
+  const a=series.slice(1).filter(a=>(group==="全部"||group===a.group)&&(!$("changed").checked||a.delta!==0));
+  if(order)a.sort((a,b)=>direction*(typeof a[order]==="string"?a[order].localeCompare(b[order],"zh-CN"):a[order]-b[order]));
+  return a;
+}
+function table(){
+  const list=filtered();
+  $("caption").textContent=list.length+" 项 · "+periods[months]+"表现";
+  $("head").innerHTML=columns.map(([key,label])=>key?
+    `<th scope="col" aria-sort="${key!==order?"none":direction===1?"ascending":"descending"}"><button data-key="${key}">${label}<span>${key!==order?"↕":direction===1?"↑":"↓"}</span></button></th>`:
+    "<th scope='col'>"+label+"</th>").join("");
+  $("rows").innerHTML=list.map(a=>`<tr data-index="${a.i}" class="${selected===a.i?"active":""}">
+    <td><button title="查看${a.name}净值"><i style="background:${groups[a.group]}" class="dot"></i>${a.name}</button></td>
+    <td class="category">${a.group}</td>
+    <td><div class="sig"><i><em style="width:${a.signal}%"></em></i><span>${a.signal}%</span></div></td>
+    <td class="${tone(a.delta)}">${a.delta?pctpt(a.delta):"—"}</td>
+    <td>${spark(a)}</td><td class="${tone(a.ret)}">${fmt(a.ret)}</td><td>${fmt(a.base)}</td>
+    <td class="${tone(a.excess)}">${fmt(a.excess)}</td><td class="down">${fmt(a.dd)}</td>
+  </tr>`).join("");
+  $("empty").hidden=!!list.length;
+  $("export").disabled=!list.length;
+  for(const b of $("groups").children)b.setAttribute("aria-pressed",b.textContent===group);
+}
+function update(){
+  const fresh=day===data.dates.length-1;
+  $("day").textContent=dateAt(day);$("day").dateTime=dateAt(day);
+  $("latest").textContent=fresh?"最新交易日":"回到最新";$("latest").disabled=fresh;
+  $("next").disabled=fresh;$("prev").disabled=day<=784;
+  for(const b of $("range").children)b.setAttribute("aria-pressed",+b.value===months);
+  calculate();setChart();heat();table();
+}
+function active(id){
+  for(const b of document.querySelectorAll(".nav button"))b.setAttribute("aria-pressed",b.id===id);
+}
+function toChart(index,scroll){
+  selected=index;
+  setChart();
+  for(const b of $("heat").children)b.setAttribute("aria-pressed",+b.dataset.index===selected);
+  for(const tr of $("rows").children)tr.classList.toggle("active",+tr.dataset.index===selected);
+  if(scroll){active("home");$("overview").scrollIntoView({behavior:moveMode()})}
+}
+function toList(moves){
+  group="全部";$("changed").checked=moves;table();active(moves?"moves":"list");
+  $("details").scrollIntoView({behavior:moveMode()});
+}
+function exportCsv(){
+  const rows=[["模拟数据日期","区间起点","资产","类别","信号(%)","日变化(百分点)","策略收益(%)","基准收益(%)","超额收益(百分点)","最大回撤(%)"]];
+  for(const a of filtered())rows.push([dateAt(day),dateAt(start),a.name,a.group,a.signal,a.delta,...[a.ret,a.base,a.excess,a.dd].map(v=>(100*v).toFixed(2))]);
+  const text=rows.map(row=>row.join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob(["\ufeff",text],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="模拟资产明细_"+dateAt(day)+"_"+periods[months]+".csv";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function mount(next){
+  const oldDay=data&&day!==data.dates.length-1?dateAt(day):null;
+  const oldName=current?.name;
+  data=next;
+  day=oldDay?data.dates.indexOf(oldDay):-1;
+  if(day<784)day=data.dates.length-1;
+  selected=data.assets.findIndex(a=>a.name===oldName);
+  $("asset").replaceChildren(new Option("等权组合","-1"),...data.assets.map((a,i)=>new Option(a.name,i)));
+  update();
+}
+function init(){
+  if(!valid(window.DEMO_DATA))throw Error("bad data");
+  $("range").innerHTML=Object.entries(periods).map(([n,label])=>`<button value="${n}">${label}</button>`).join("");
+  $("groups").innerHTML=["全部",...Object.keys(groups)].map(g=>"<button>"+g+"</button>").join("");
+  $("scale").innerHTML="弱 "+colors.map(c=>`<i style="background:${c}"></i>`).join("")+" 强";
+  mount(window.DEMO_DATA);
+  $("help").onclick=()=>$("method").showModal();
+  $("close").onclick=()=>$("method").close();
+  $("prev").onclick=()=>{day--;update()};$("next").onclick=()=>{day++;update()};
+  $("latest").onclick=()=>{day=data.dates.length-1;update()};
+  $("home").onclick=()=>{active("home");window.scrollTo({top:0,behavior:moveMode()})};
+  $("list").onclick=()=>toList(false);$("showMoves").onclick=$("moves").onclick=()=>toList(true);
+  $("asset").onchange=e=>toChart(+e.target.value,false);
+  $("range").onclick=e=>{if(e.target.tagName==="BUTTON"){months=+e.target.value;update()}};
+  $("heat").onclick=e=>{
+    const b=e.target.closest(".tile");
+    if(b)toChart(+b.dataset.index===selected?-1:+b.dataset.index,matchMedia("(max-width:1000px)").matches);
+  };
+  $("head").onclick=e=>{
+    const key=e.target.closest("button")?.dataset.key;
+    if(!key)return;
+    direction=order===key?-direction:["name","group"].includes(key)?1:-1;order=key;table();
+    $("head").querySelector('[data-key="'+key+'"]').focus({preventScroll:true});
+  };
+  $("groups").onclick=e=>{if(e.target.tagName==="BUTTON"){group=e.target.textContent;table()}};
+  $("changed").onchange=()=>{table();active($("changed").checked?"moves":"list")};
+  $("rows").onclick=e=>{const tr=e.target.closest("tr");if(tr)toChart(+tr.dataset.index,true)};
+  $("export").onclick=exportCsv;
+  function hover(e){
+    const vx=e.clientX-$("plot").getBoundingClientRect().left;
+    inspect(Math.round((vx-pos.left)/(pos.right-pos.left)*(current.nav.length-1)));
+  }
+  $("plot").onpointermove=hover;$("plot").onpointerdown=hover;
+  const hide=()=>{$("hint").hidden=true;$("guide").replaceChildren();point=null};
+  $("plot").onpointerleave=e=>{if(e.pointerType!=="touch")hide()};
+  $("plot").onblur=hide;
+  $("plot").onkeydown=e=>{
+    if(e.key==="Escape")hide();
+    if(!["ArrowLeft","ArrowRight"].includes(e.key))return;
+    e.preventDefault();inspect(point===null?current.nav.length-1:point+(e.key==="ArrowRight"?1:-1));
+  };
+  new ResizeObserver(draw).observe($("plot"));
+  if(location.protocol==="file:"){
+    $("status").textContent="本地文件 · 更新数据后请刷新页面";return;
+  }
+  $("status").textContent="每 5 分钟检查数据更新";
+  async function refresh(){
+    if(document.hidden)return;
+    try{
+      const response=await fetch("./data.js?v="+Date.now(),{cache:"no-store"});
+      if(!response.ok)throw Error();
+      const raw=(await response.text()).trim(),prefix="window.DEMO_DATA=";
+      if(!raw.startsWith(prefix)||!raw.endsWith(";"))throw Error();
+      const next=JSON.parse(raw.slice(prefix.length,-1));
+      if(!valid(next)||end(next.dates)<end(data.dates))throw Error();
+      if(JSON.stringify(next)!==JSON.stringify(data))mount(next);
+      $("status").textContent="最近检查 "+new Date().toLocaleTimeString("zh-CN")+" · 每 5 分钟更新";
+    }catch{$("status").textContent="检查失败，仍展示上次数据，5 分钟后重试"}
+  }
+  refresh();
+  setInterval(refresh,300000);
+  document.addEventListener("visibilitychange",refresh);
+}
+try{init()}catch(e){
+  $("error").textContent="数据加载失败。请确保 index.html 和 data.js 位于同一文件夹，再刷新页面。";
+  $("error").hidden=false;
+  console.error(e);
+}
+</script>
+</body>
+</html>
