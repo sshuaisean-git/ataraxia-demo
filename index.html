@@ -386,7 +386,7 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
     <dd>红色底纹表示偏多，蓝色表示偏空，离中性越远颜色越深。竖线仅标出最近两次跨越 50% 的切换，跳过中性点和缺失值。区间外的标记只列日期。合成、动量总行与纯价格信号不叠加指标。</dd>
   </dl>
 </dialog>
-<script src="./data.js?v=1798257405558213"></script>
+<script src="./data.js?v=1798257405558213-2"></script>
 <script>
 "use strict";
 window.renderSignalCharts = function(raw,row,period) {
@@ -761,7 +761,7 @@ window.renderSignalCharts = function(raw,row,period) {
     $("chartError").textContent="正在读取日频曲线…";
     try{
       if(window.assetDetail?.id!==a.id || window.assetDetail.version!==data.version)
-        await loadScript(`${base}${a.id}.js?v=${data.version}`);
+        await loadScript(`${base}${a.id}.js?v=${data.version}-${data.lag}`);
       if(ticket!==requestId)return;
       const pack=window.assetDetail;
       if(pack?.version!==data.version || pack.id!==a.id || !pack.charts[r.key])throw new Error("明细与总表版本不一致");
@@ -808,7 +808,7 @@ window.renderSignalCharts = function(raw,row,period) {
     $("preview").hidden=false;
     document.body.classList.add("isPreview");
   }
-  $("settings").textContent=`使用归因报告的缓存净值，交易滞后 ${data.lag} 期，费率 ${pct(data.fee)}。基准固定持有 50% 标的资产，其余为现金。所选区间只影响业绩指标与图表，最新信号和日变动始终按最近有效观测计算。`;
+  $("settings").textContent=`策略按每项资产的有效交易日将信号滞后 ${data.lag} 期计算净值，费率 ${pct(data.fee)}。基准固定持有 50% 标的资产，其余为现金。所选区间只影响业绩指标与图表，最新信号和日变动始终按最近有效观测计算。`;
   if(data.preview)$("settings").textContent=`该页为截至 ${data.date} 的真实数据快照，仅手动更新。`+$("settings").textContent;
   $("infoButton").onclick=()=>$("notes").showModal();
   $("notes").onclick=e=>{if(e.target===$("notes"))$("notes").close()};
@@ -821,7 +821,8 @@ window.renderSignalCharts = function(raw,row,period) {
       if(document.hidden)return;
       try{
         await loadScript(base+"version.js?t="+Date.now());
-        if(window.assetVersion>data.version)location.reload();
+        if(window.assetVersion>data.version ||
+           (window.assetVersion===data.version && window.assetLag!=null && window.assetLag!==data.lag))location.reload();
       }catch{}
     };
     setInterval(checkUpdate,300000);
