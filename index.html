@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <title>asset allocation signal</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232654d4'/%3E%3Cpath stroke='white' stroke-width='4' d='M9 23v-7m7 7V8m7 15V12'/%3E%3C/svg%3E">
+  <title>Macro Vector</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23101e38%22%2F%3E%3Cpath%20d%3D%22M7%2029%2014%2013%2020%2023%2030%209%22%20stroke%3D%22%23fff%22%20stroke-linejoin%3D%22miter%22%20stroke-width%3D%223.1%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22m16%2030%204-6%204%205%208-11%22%20stroke%3D%22%237ba6ff%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%229%22%20r%3D%224.5%22%20fill%3D%22%23ff903c%22%20stroke%3D%22%23101e38%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E">
 <style>
 *{box-sizing:border-box}
 :root{--text:#17233a;--muted:#64728a;--line:#e3e8f1;--soft:#f3f6fc;--blue:#2654d4;--short:#225bc9;--long:#cd4044;--orange:#be6818;--brown:#995a23;--hover:#edf3ff;font-family:"Inter","Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;color:var(--text);background:#f4f6fa;font-size:14px;font-variant-numeric:tabular-nums}
@@ -26,6 +26,12 @@ header{background:white;border-bottom:1px solid var(--line)}
 .navbar,.tools,.brand,.tools>*,.heading,.period,.toolbar,.controls,.query,#filters,#filters button,.outline,#moves,.boardFoot,.detailTop,.pickers,.pickers label,.back,.method,.plothead,.plotfoot,.legend,.key,.legend span,#flips{display:flex;align-items:center}
 .navbar{height:68px;gap:16px}
 .category{font-size:13px;color:var(--blue);background:#edf3ff;border-radius:6px;font-weight:600;padding:5px 10px}
+.brand b{color:#2550a7;font-weight:650}
+.model,#preview{font-size:11px;white-space:nowrap;padding:3px 6px;border-radius:4px;background:#e8efff;color:#2550a7;font-weight:550}
+.model.r,#preview{color:#974619;background:#fff0df}
+.nested .cellname{padding-left:41px}
+tbody tr.nested td{font-size:13px;color:#495a73;background:#fbfcff}
+tr.sub:not(.leaf) .rowname{font-weight:600}
 .brand{font-size:21px;font-weight:700;letter-spacing:-.85px;gap:10px;color:#122244;white-space:nowrap}
 .tools{margin-left:auto;gap:20px;font-size:13px;color:var(--muted)}
 .tools>*{gap:6px}
@@ -206,7 +212,7 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
   .asof{padding-right:9px}
   .category{display:none}
   .brand{font-size:clamp(14px,4.5vw,18px);gap:7px}
-  h1::after{content:"动量信号";font-size:11px;margin-left:7px;color:var(--blue);font-weight:500}
+  h1::after{content:"多资产";font-size:11px;margin-left:7px;color:var(--blue);font-weight:500}
   .heading{flex-wrap:wrap;gap:10px;padding:19px 1px 12px}
   #moves{order:3;width:100%;border:none;padding:0;gap:18px;font-size:12px}
   #moves b{font-size:13px}
@@ -232,6 +238,11 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
   th:last-child,td:last-child{width:26px}
   .toggle,.branch{width:19px}
   .sub .cellname{padding-left:6px}
+  .nested .cellname{padding-left:12px}
+  .model{font-size:10px;padding:2px 3px}
+  .isPreview .tools .asof{display:none}
+  .isPreview .navbar{gap:6px}
+  #preview{font-size:10px;padding-inline:4px}
   .cellname:has(.dateWarn){flex-wrap:wrap;gap:0 3px;padding-block:4px}
   .cellname:has(.dateWarn) .rowname{max-width:calc(100% - 24px)}
   .dateWarn{width:100%;padding-left:22px}
@@ -293,13 +304,11 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
 </svg>
 <header>
   <div class="container navbar">
-    <a class="brand" href="#overview" aria-label="asset allocation signal 首页">
-      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#2654d4"/>
-        <path stroke="#fff" stroke-width="4" d="M9 23v-7m7 7V8m7 15V12"/>
-      </svg>asset allocation signal
+    <a class="brand" href="#overview" aria-label="Macro Vector 首页">
+      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#101e38"/><path d="M7 29 14 13 20 23 30 9" stroke="#fff" stroke-linejoin="miter" stroke-width="3.1" fill="none"/><path d="m16 30 4-6 4 5 8-11" stroke="#7ba6ff" stroke-width="2.5" fill="none"/><circle cx="30" cy="9" r="4.5" fill="#ff903c" stroke="#101e38" stroke-width="1.5"/></svg><span>Macro <b>Vector</b></span>
     </a>
-    <span class="category">动量信号</span>
+    <span class="category">多资产信号</span>
+    <span id="preview" hidden>历史快照 · 非实时</span>
     <div class="tools">
       <span class="asof"><svg class="icon"><use href="#time"/></svg><span>数据截至</span><time id="asof">—</time></span>
       <button id="infoButton" aria-label="口径说明"><svg class="icon"><use href="#info"/></svg><span>口径说明</span></button>
@@ -367,6 +376,8 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
   <form method="dialog"><button aria-label="关闭说明">×</button></form>
   <h2 id="noteTitle">指标口径</h2>
   <dl>
+    <dt>资产信号</dt>
+    <dd>未标注的资产使用动量。标注“合成”的资产按动量与反转等权合并，标注“反转”的只使用反转模型。展开资产可查看各分项，点击行可查看计算方式。</dd>
     <dt>信号与日变动</dt>
     <dd>百分比表示目标仓位。高于 50% 为偏多，低于 50% 为偏空，50% 为中性。偏空表示低于半仓。日变动为最近两个有效信号之差，单位是百分点。个别信号日期早于总表时会单独标注。</dd>
     <dt>历史表现</dt>
@@ -374,10 +385,10 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
     <dt>信息比率与换手率</dt>
     <dd>信息比率衡量相对半仓基准每承担一单位跟踪误差获得的超额收益。换手率为区间内实际仓位变动绝对值之和除以有效天数，再乘 240，单位为倍 / 年。</dd>
     <dt>图表与切换标记</dt>
-    <dd>红色底纹表示偏多，蓝色表示偏空，离中性越远颜色越深。竖线仅标出最近两次跨越 50% 的切换，跳过中性点和缺失值。区间外的标记只列日期。资产动量总行与纯价格信号不叠加指标。</dd>
+    <dd>红色底纹表示偏多，蓝色表示偏空，离中性越远颜色越深。竖线仅标出最近两次跨越 50% 的切换，跳过中性点和缺失值。区间外的标记只列日期。合成、动量总行与纯价格信号不叠加指标。</dd>
   </dl>
 </dialog>
-<script src="./data.js?v=1798113153971895"></script>
+<script src="./data.js?v=1798257405558213"></script>
 <script>
 "use strict";
 window.renderSignalCharts = function(raw,row,period) {
@@ -579,7 +590,7 @@ window.renderSignalCharts = function(raw,row,period) {
 (() => {
   const $ = id => document.getElementById(id);
   const data = window.assetSummary;
-  if (data?.family!=="momentum" || !data.assets?.length) {
+  if (data?.family!=="allocation" || !data.assets?.length) {
     $("loadError").textContent = "未找到看板数据。请运行 build_asset_signals.py，并保留同目录下的 data 文件夹。";
     return;
   }
@@ -602,8 +613,10 @@ window.renderSignalCharts = function(raw,row,period) {
   const state = {filter:"all", search:"", years:10, order:"", direction:1, expanded:new Set()};
   let selection = null, scrollPos = 0, plot = null, requestId = 0;
   const tag = (a, key) => a.id+"/"+key;
-  const children = (a, key) => key==="m" ? a.rows.slice(1) : [];
-  const rowSide = a => side(byKey(a,"m").signal,.5);
+  const children = (a, key) => key==="c" ? ["m","r"].map(k=>byKey(a,k)) :
+    a.rows.filter(row=>row.key.startsWith(key+"."));
+  const rootTag = a=>tag(a,a.rows[0].key);
+  const rowSide = a => side(a.rows[0].signal,.5);
   const matches = () => assets.filter(a => a.name.toLowerCase().includes(state.search));
   const visible = () => matches().filter(a => state.filter==="all" || state.filter===rowSide(a));
   function syncButtons(){
@@ -612,7 +625,7 @@ window.renderSignalCharts = function(raw,row,period) {
   }
   function filters(){
     const set=matches();
-    const moves=set.map(a=>byKey(a,"m").change);
+    const moves=set.map(a=>a.rows[0].change);
     const n=moves.filter(x=>x>=.00005).length, d=moves.filter(x=>x<=-.00005).length;
     $("moves").innerHTML=`<span>信号增强<b class="long">${n}</b></span><span>减弱<b class="short">${d}</b></span><span>持平<b>${moves.length-n-d}</b></span>`;
     $("filters").innerHTML=Object.entries({all:"全部资产",long:"偏多",neutral:"中性",short:"偏空"}).map(([key,label])=>{
@@ -629,14 +642,15 @@ window.renderSignalCharts = function(raw,row,period) {
   function rowHTML(a,r,level){
     const kids=children(a,r.key), id=tag(a,r.key), open=kids.length && state.expanded.has(id);
     const label=esc(level===0?a.name:r.name);
+    const mode=level===0 && r.key!=="m" ? '<small class="model '+r.key+'">'+(r.key==="r"?"反转":"合成")+'</small>':"";
     const toggle=kids.length ? `<button class="toggle" aria-expanded="${!!open}" data-toggle="${esc(id)}" aria-label="${open?"收起":"展开"}${label}">${icon("down")}</button>` : '<span class="branch"></span>';
     const w=r.windows[state.years],s=r.signal;
     const warn=r.date===data.date?"":`<span class="dateWarn" title="信号截至 ${r.date}">${r.date.slice(5)}</span>`;
     const width=Math.min(50,Math.abs(s-.5)*100);
     const direction=side(s,.5);
     const info=esc(a.name+" · "+r.name+" · "+r.date);
-    return `<tr data-open="${esc(id)}" class="${["parent","sub"][level]} ${open?"expanded":""} ${kids.length?"":"leaf"}">
-      <td><div class="cellname">${toggle}<a href="#${esc(id)}" class="rowname" title="${info}" aria-label="查看${info}">${label}</a>${warn}</div></td>
+    return `<tr data-open="${esc(id)}" class="${["parent","sub","sub nested"][level]} ${open?"expanded":""} ${kids.length?"":"leaf"}">
+      <td><div class="cellname">${toggle}<a href="#${esc(id)}" class="rowname" title="${info}" aria-label="查看${info}">${label}</a>${mode}${warn}</div></td>
       <td title="信号日期 ${r.date}"><span class="sig ${direction}"><span class="track"><i style="left:${s>.5?50:50-width}%;width:${width}%"></i></span><span class="value">${pct(s)}</span></span></td>
       <td title="${r.prev || '—'} 至 ${r.date}，单位为百分点"><span class="change ${Math.abs(r.change)<.00005?"neutral":side(r.change)}">${delta(r.change)}</span></td>
       <td><span class="${side(w.ret)}">${pct(w.ret,true)}</span></td>
@@ -652,7 +666,7 @@ window.renderSignalCharts = function(raw,row,period) {
     const set=visible();
     if(order) set.sort((a,b)=>{
       if(order==="name")return a.name.localeCompare(b.name,"zh-CN")*direction;
-      const val=a=>{const r=byKey(a,"m");return r[order]??r.windows[years][order]};
+      const val=a=>{const r=a.rows[0];return r[order]??r.windows[years][order]};
       const x=val(a),y=val(b);
       return x==null || y==null ? Number(x==null)-Number(y==null) : (x-y)*direction;
     });
@@ -662,17 +676,19 @@ window.renderSignalCharts = function(raw,row,period) {
       const arrow=active ? (direction===1?" ↑":" ↓") : icon("sort");
       return `<th scope="col"${sort} title="${hint||title}">${key==="spark"?title:`<button data-order="${key}">${title}${arrow}</button>`}</th>`;
     }).join("")+"<th></th></tr>";
-    $("tableBody").innerHTML=set.map(a=>rowHTML(a,byKey(a,"m"),0)).join("");
+    $("tableBody").innerHTML=set.map(a=>rowHTML(a,a.rows[0],0)).join("");
     $("empty").hidden=!!set.length;
     $("count").textContent=`${set.length} 项资产 · ${$("tableBody").rows.length} 行信号`;
-    const any=set.some(a=>state.expanded.has(tag(a,"m")));
+    const any=set.some(a=>state.expanded.has(rootTag(a)));
     $("toggleAll").innerHTML=any?icon("collapse")+"仅看汇总":icon("expand")+"全部展开";
     $("toggleAll").disabled=!set.length;
   }
   $("toggleAll").onclick=()=>{
-    const set=visible(), any=set.some(a=>state.expanded.has(tag(a,"m")));
+    const set=visible(), any=set.some(a=>state.expanded.has(rootTag(a)));
     state.expanded.clear();
-    if(!any)for(const a of set)state.expanded.add(tag(a,"m"));
+    if(!any)for(const a of set)for(const r of a.rows){
+      if(!r.key.includes("."))state.expanded.add(tag(a,r.key));
+    }
     drawTable();
   };
   $("tableHead").onclick=e=>{
@@ -732,13 +748,13 @@ window.renderSignalCharts = function(raw,row,period) {
     plot?.destroy();
     plot=null;
     selection=[a,r];
-    document.title=a.name+" · "+r.name+" | asset allocation signal";
+    document.title=a.name+" · "+r.name+" | Macro Vector";
     $("overview").hidden=true;
     $("detail").hidden=false;
     syncButtons();
     const w=r.windows[state.years];
     $("assetPick").innerHTML=assets.map(x=>option(x.id,x.name,x===a)).join("");
-    $("rowPick").innerHTML=a.rows.map(x=>option(x.key,(x.key.includes(".")?"　↳ ":"")+x.name,x===r)).join("");
+    $("rowPick").innerHTML=a.rows.map(x=>option(x.key,(x.key.includes(".")?"　↳ ":x.key!==a.rows[0].key?"　":"")+x.name,x===r)).join("");
     $("method").textContent=r.method+"  信号截至 "+r.date+"。";
     displayMetrics(r,w);
     $("dates").textContent=`${w.start} — ${w.end} · ${w.days} 个交易日`;
@@ -768,20 +784,22 @@ window.renderSignalCharts = function(raw,row,period) {
   }
   $("assetPick").onchange=e=>{
     const a=assetOf(e.target.value),key=selection[1].key;
-    replaceRow(tag(a,byKey(a,key)?key:key[0]));
+    const next=key===selection[0].rows[0].key ? a.rows[0].key :
+      (byKey(a,key)||byKey(a,key[0])||a.rows[0]).key;
+    replaceRow(tag(a,next));
   };
   $("rowPick").onchange=e=>replaceRow(tag(selection[0],e.target.value));
   document.querySelector(".back").onclick=()=>{location.hash="overview"};
   function route(){
     const [id,key]=location.hash.slice(1).split("/");
-    const a=assetOf(id),r=a&&byKey(a,key);
+    const a=assetOf(id),r=a&&(byKey(a,key)||a.rows[0]);
     if(r){
       if(!selection)scrollPos=window.scrollY;
       window.scrollTo(0,0);
       showDetail(a,r);
     }else{
       requestId++;
-      document.title="asset allocation signal";
+      document.title="Macro Vector";
       plot?.destroy();plot=null;selection=null;
       $("detail").hidden=true;$("overview").hidden=false;
       drawTable();
@@ -789,13 +807,18 @@ window.renderSignalCharts = function(raw,row,period) {
     }
   }
   $("asof").textContent=data.date;
+  if(data.preview){
+    $("preview").hidden=false;
+    document.body.classList.add("isPreview");
+  }
   $("settings").textContent=`使用归因报告的缓存净值，交易滞后 ${data.lag} 期，费率 ${pct(data.fee)}。基准固定持有 50% 标的资产，其余为现金。所选区间只影响业绩指标与图表，最新信号和日变动始终按最近有效观测计算。`;
+  if(data.preview)$("settings").textContent=`该页为截至 ${data.date} 的真实数据快照，仅手动更新。`+$("settings").textContent;
   $("infoButton").onclick=()=>$("notes").showModal();
   $("notes").onclick=e=>{if(e.target===$("notes"))$("notes").close()};
   history.scrollRestoration="manual";
   window.addEventListener("hashchange",route);
   route();
-  if(/^https?:$/.test(location.protocol)){
+  if(!data.preview && /^https?:$/.test(location.protocol)){
     // 仅探测版本文件。离线或网络暂不可用时保留当前快照。
     const checkUpdate=async()=>{
       if(document.hidden)return;
